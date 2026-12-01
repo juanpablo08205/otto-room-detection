@@ -1,0 +1,217 @@
+{
+  "walk": "recorrido3",
+  "sensor_offset_s": 2.02,
+  "mask_bolsillo_simulado": [
+    [
+      37.0,
+      49.0
+    ],
+    [
+      71.0,
+      83.0
+    ],
+    [
+      123.001,
+      135.001
+    ],
+    [
+      170.001,
+      182.001
+    ],
+    [
+      213.001,
+      225.001
+    ]
+  ],
+  "camara_disponible_%": 75.4,
+  "base_sin_memoria": {
+    "accuracy_when_answered": 0.47564469914040114,
+    "coverage": 0.7537796976241901,
+    "n_pred_rooms": 25,
+    "n_true_rooms": 7,
+    "tp": 6,
+    "fp": 18,
+    "fn": 8,
+    "precision": 0.25,
+    "recall": 0.42857142857142855,
+    "error_tiempo_cruce_mediana_s": 0.0,
+    "latency_median_s": 0.0,
+    "n_true_changes": 14,
+    "n_pred_changes": 24,
+    "mapping": {
+      "1": "cuarto_abajo",
+      "2": "pasillo_abajo",
+      "3": "bano_abajo",
+      "4": "cocina",
+      "14": "recamara_uno",
+      "17": "recamara_tres",
+      "20": "pasillo_arriba"
+    },
+    "room_names_ocr": {}
+  },
+  "segmentador": {
+    "accuracy_when_answered": 0.5259515570934256,
+    "coverage": 0.6241900647948164,
+    "n_pred_rooms": 6,
+    "n_true_rooms": 7,
+    "tp": 4,
+    "fp": 3,
+    "fn": 10,
+    "precision": 0.5714285714285714,
+    "recall": 0.2857142857142857,
+    "error_tiempo_cruce_mediana_s": -0.25,
+    "latency_median_s": 2.75,
+    "n_true_changes": 14,
+    "n_pred_changes": 7,
+    "mapping": {
+      "1": "pasillo_abajo",
+      "2": "cocina",
+      "3": "pasillo_arriba",
+      "4": "cuarto_abajo",
+      "5": "recamara_uno",
+      "6": "recamara_tres"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": "Sala 1",
+      "6": null
+    }
+  },
+  "sin_filtro_movimiento": {
+    "accuracy_when_answered": 0.603448275862069,
+    "coverage": 0.6263498920086393,
+    "n_pred_rooms": 8,
+    "n_true_rooms": 7,
+    "tp": 5,
+    "fp": 5,
+    "fn": 9,
+    "precision": 0.5,
+    "recall": 0.35714285714285715,
+    "error_tiempo_cruce_mediana_s": 1.0,
+    "latency_median_s": 4.0,
+    "n_true_changes": 14,
+    "n_pred_changes": 10,
+    "mapping": {
+      "1": "cuarto_abajo",
+      "2": "pasillo_abajo",
+      "3": "cocina",
+      "4": "bano_abajo",
+      "5": "recamara_uno",
+      "7": "recamara_tres",
+      "8": "pasillo_arriba"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": "Sala 1",
+      "6": null,
+      "7": null,
+      "8": null
+    }
+  },
+  "con_magnetometro": {
+    "accuracy_when_answered": 0.5674740484429066,
+    "coverage": 0.6241900647948164,
+    "n_pred_rooms": 7,
+    "n_true_rooms": 7,
+    "tp": 5,
+    "fp": 3,
+    "fn": 9,
+    "precision": 0.625,
+    "recall": 0.35714285714285715,
+    "error_tiempo_cruce_mediana_s": -1.0,
+    "latency_median_s": 2.0,
+    "n_true_changes": 14,
+    "n_pred_changes": 8,
+    "mapping": {
+      "1": "pasillo_abajo",
+      "2": "cocina",
+      "3": "bano_abajo",
+      "4": "cuarto_abajo",
+      "5": "recamara_uno",
+      "6": "recamara_tres",
+      "7": "pasillo_arriba"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": "Sala 1",
+      "6": null,
+      "7": null
+    }
+  },
+  "bolsillo_simulado": {
+    "accuracy_when_answered": 0.6190476190476191,
+    "coverage": 0.5896328293736501,
+    "n_pred_rooms": 6,
+    "n_true_rooms": 7,
+    "tp": 3,
+    "fp": 4,
+    "fn": 11,
+    "precision": 0.42857142857142855,
+    "recall": 0.21428571428571427,
+    "error_tiempo_cruce_mediana_s": 1.0,
+    "latency_median_s": 4.0,
+    "n_true_changes": 14,
+    "n_pred_changes": 7,
+    "mapping": {
+      "1": "pasillo_abajo",
+      "2": "cuarto_abajo",
+      "3": "cocina",
+      "4": "recamara_uno",
+      "5": "recamara_tres",
+      "6": "pasillo_arriba"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": "Sala 1",
+      "5": null,
+      "6": null
+    }
+  },
+  "similarity_report": {
+    "misma_sala": {
+      "p5": 0.376,
+      "p25": 0.578,
+      "p50": 0.696,
+      "p75": 0.807,
+      "p95": 0.96
+    },
+    "distinta_sala": {
+      "p5": 0.384,
+      "p25": 0.533,
+      "p50": 0.628,
+      "p75": 0.701,
+      "p95": 0.806
+    }
+  },
+  "magnetico": {
+    "todos_los_cambios": {
+      "tp": 7,
+      "fp": 7,
+      "fn": 7,
+      "precision": 0.5,
+      "recall": 0.5,
+      "error_tiempo_cruce_mediana_s": -0.15193212890625318,
+      "latency_median_s": -0.15193212890625318
+    },
+    "solo_tramos_sin_camara": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 2,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "error_tiempo_cruce_mediana_s": 0.6991906738281131,
+      "latency_median_s": 0.6991906738281131
+    }
+  }
+}

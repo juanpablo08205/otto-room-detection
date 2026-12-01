@@ -1,0 +1,2 @@
+version,device name,recording epoch time,recording time,recording timezone,platform,appVersion,device id,sensors,sampleRateMs,standardisation,platform version
+3,iPhone 17 Pro,1796144472849,2026-12-01_17-01-12,America/Mexico_City,ios,1.70,b97cbfe6-caf3-42aa-9502-76b25ff17547,Accelerometer|Magnetometer|Barometer|Annotation|MagnetometerUncalibrated|AccelerometerUncalibrated,10|10|0||10|10,false,26.6.1
