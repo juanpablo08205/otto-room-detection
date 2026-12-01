@@ -1,0 +1,9 @@
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+opencv-python>=4.8
+pyyaml>=6.0
+matplotlib>=3.7
+pytest>=7.0
+# Solo macOS (Apple Vision, mismas APIs que iOS):
+# pyobjc-framework-Vision>=10.0

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# datos reales pesados (súbelos aparte si quieres compartirlos)
+data/*/frames/
+data/*/*.mov
+data/*/*.MOV
+data/*/*.mp4
+results/*/demo_*.mp4
