@@ -9,3 +9,4 @@ data/*/*.mov
 data/*/*.MOV
 data/*/*.mp4
 results/*/demo_*.mp4
+data/*/ffmpeg.log

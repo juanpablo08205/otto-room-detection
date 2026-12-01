@@ -7,7 +7,7 @@ Variantes que se evalúan en cada recorrido:
   base_sin_memoria       cambio cada vez que un frame se parece poco al anterior
   segmentador            galería + histéresis + filtro de movimiento + barómetro (propuesta)
   sin_filtro_movimiento  ablación: igual pero sin usar el acelerómetro
-  sin_magnetometro       ablación: igual pero sin la evidencia de puerta magnética
+  con_/sin_magnetometro  la opción contraria a magnetic.use_evidence (el magnetómetro siempre se reporta)
   bolsillo_simulado      propuesta, apagando la cámara en tramos extra (--mask o automático)
 
 Salidas en results/<recorrido>/ y un resumen en results/summary.md
@@ -26,6 +26,7 @@ from roomdetect.baseline import run_baseline  # noqa: E402
 from roomdetect.io import (labels_at, load_config, load_features, load_labels,  # noqa: E402
                            load_meta, load_ocr, parse_intervals)
 from roomdetect.magnetic import door_candidates  # noqa: E402
+from roomdetect.preprocess import preprocess  # noqa: E402
 from roomdetect.segmenter import run_segmenter  # noqa: E402
 from roomdetect.sensors import (altitude_on_grid, load_sensors, magnetic_magnitude,  # noqa: E402
                                 motion_on_grid, sensor_offset)
@@ -55,6 +56,7 @@ def process(walk: Path, cfg: dict, mask_cli, outroot: Path):
     meta = load_meta(walk)
     t, emb, cam_valid = load_features(walk)
     cam_valid = apply_mask(t, cam_valid, parse_intervals(meta.get("pocket_real")))  # bolsillo real
+    emb = preprocess(emb, cam_valid, cfg)
     ocr = load_ocr(walk, len(t))
     labels = load_labels(walk)
     true_rooms = labels_at(labels, t) if labels is not None else np.array([None] * len(t), dtype=object)
@@ -84,16 +86,21 @@ def process(walk: Path, cfg: dict, mask_cli, outroot: Path):
         win = cfg["magnetic"].get("evidence_window_s", 2.0)
         door_grid = np.array([np.any(np.abs(door_t - x) <= win) for x in t]) if len(door_t) else np.zeros(len(t), bool)
 
+    use_mag = bool(cfg["magnetic"].get("use_evidence", False)) and door_grid is not None
+    main_door = door_grid if use_mag else None
     variants = {}
-    rows, events = run_baseline(t, emb, cam_valid, cfg["segmenter"]["tau_same"])
+    rows, events = run_baseline(t, emb, cam_valid, cfg.get("baseline", {}).get("tau", cfg["segmenter"]["tau_same"]))
     variants["base_sin_memoria"] = (rows, events, {})
-    variants["segmentador"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr, door=door_grid)
+    variants["segmentador"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr, door=main_door)
     variants["sin_filtro_movimiento"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr,
-                                                      use_motion_gate=False, door=door_grid)
-    if door_grid is not None:
-        variants["sin_magnetometro"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr)
+                                                      use_motion_gate=False, door=main_door)
+    if door_grid is not None:   # la otra opción del magnetómetro siempre se reporta
+        if use_mag:
+            variants["sin_magnetometro"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr)
+        else:
+            variants["con_magnetometro"] = run_segmenter(cfg, t, emb, cam_valid, moving, alt, ocr, door=door_grid)
     cv_mask = apply_mask(t, cam_valid, mask)
-    variants["bolsillo_simulado"] = run_segmenter(cfg, t, emb, cv_mask, moving, alt, ocr, door=door_grid)
+    variants["bolsillo_simulado"] = run_segmenter(cfg, t, emb, cv_mask, moving, alt, ocr, door=main_door)
 
     metrics = {"walk": name, "sensor_offset_s": round(off, 3), "mask_bolsillo_simulado": mask,
                "camara_disponible_%": round(100 * cam_valid.mean(), 1)}
@@ -139,7 +146,8 @@ def summary_md(all_metrics) -> str:
              "cambios detectados | P cambios | R cambios | falsos cambios | latencia hasta anunciar (s, mediana) | salas pred/reales |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in all_metrics:
-        for v in ("base_sin_memoria", "segmentador", "sin_filtro_movimiento", "sin_magnetometro", "bolsillo_simulado"):
+        for v in ("base_sin_memoria", "segmentador", "sin_filtro_movimiento", "sin_magnetometro",
+                  "con_magnetometro", "bolsillo_simulado"):
             if v not in m:
                 continue
             x = m[v]

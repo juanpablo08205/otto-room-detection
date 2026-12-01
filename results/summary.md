@@ -2,19 +2,19 @@
 
 | recorrido | variante | precisión (cuando responde) | cobertura | cambios reales | cambios detectados | P cambios | R cambios | falsos cambios | latencia hasta anunciar (s, mediana) | salas pred/reales |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sintetico | base_sin_memoria | 0.44 | 0.88 | 9 | 29 | 0.14 | 0.44 | 25 | -0.2 | 30/5 |
-| sintetico | segmentador | 0.86 | 0.60 | 9 | 11 | 0.45 | 0.56 | 6 | 3.0 | 7/5 |
-| sintetico | sin_filtro_movimiento | 0.85 | 0.64 | 9 | 10 | 0.40 | 0.44 | 6 | 2.5 | 7/5 |
-| sintetico | sin_magnetometro | 0.71 | 0.62 | 9 | 8 | 0.38 | 0.33 | 5 | 3.0 | 5/5 |
-| sintetico | bolsillo_simulado | 0.90 | 0.58 | 9 | 9 | 0.44 | 0.44 | 5 | 3.0 | 7/5 |
+| recorrido1 | base_sin_memoria | 0.52 | 1.00 | 16 | 42 | 0.21 | 0.56 | 33 | -0.5 | 43/10 |
+| recorrido1 | segmentador | 0.83 | 0.61 | 16 | 26 | 0.58 | 0.94 | 11 | 2.0 | 20/10 |
+| recorrido1 | sin_filtro_movimiento | 0.48 | 0.83 | 16 | 9 | 0.56 | 0.31 | 4 | 0.5 | 9/10 |
+| recorrido1 | con_magnetometro | 0.83 | 0.61 | 16 | 26 | 0.58 | 0.94 | 11 | 2.0 | 20/10 |
+| recorrido1 | bolsillo_simulado | 0.85 | 0.59 | 16 | 19 | 0.47 | 0.56 | 10 | 1.0 | 16/10 |
 
 ## Experimento magnético (candidatos a cruce de puerta mientras camina)
 
 | recorrido | conjunto | TP | FP | FN | P | R |
 |---|---|---|---|---|---|---|
-| sintetico | todos_los_cambios | 9 | 1 | 0 | 0.90 | 1.00 |
-| sintetico | solo_tramos_sin_camara | 2 | 0 | 0 | 1.00 | 1.00 |
+| recorrido1 | todos_los_cambios | 8 | 3 | 8 | 0.73 | 0.50 |
+| recorrido1 | solo_tramos_sin_camara | no hay cambios reales sin cámara en este recorrido | | | | |
 
 ## Nombres asignados por OCR (segmentador)
 
-- **sintetico**: #1 → OCR 'None' (real: Entrada), #2 → OCR 'Sala 1' (real: Sala 1), #3 → OCR 'Sala 2' (real: sin emparejar), #4 → OCR 'Sala 1' (real: Sala 2), #5 → OCR 'Sala 3' (real: Sala 3), #6 → OCR 'None' (real: sin emparejar), #7 → OCR 'Sala 4' (real: Sala 4)
+- **recorrido1**: #1 → OCR 'None' (real: sin emparejar), #2 → OCR 'Sala 1' (real: sin emparejar), #3 → OCR 'None' (real: sin emparejar), #4 → OCR 'None' (real: recamara_uno), #5 → OCR 'None' (real: sin emparejar), #6 → OCR 'None' (real: pasillo_arriba), #7 → OCR 'None' (real: recamara_dos), #8 → OCR 'None' (real: recamara_tres), #9 → OCR 'None' (real: sin emparejar), #10 → OCR 'None' (real: sin emparejar), #11 → OCR 'None' (real: sin emparejar), #12 → OCR 'None' (real: sin emparejar), #13 → OCR 'Sala 3' (real: bano_arriba), #14 → OCR 'None' (real: escaleras), #15 → OCR 'None' (real: sin emparejar), #16 → OCR 'None' (real: pasillo_abajo), #17 → OCR 'None' (real: cuarto_abajo), #18 → OCR 'None' (real: sin emparejar), #19 → OCR 'None' (real: bano_abajo), #20 → OCR 'Sala 2' (real: cocina)

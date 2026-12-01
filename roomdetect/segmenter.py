@@ -6,7 +6,8 @@ Idea: cada sala que el usuario visita se representa como una "galería" de embed
 1. Si el frame se parece a la galería de la sala actual -> seguimos en ella (y, si el
    usuario está quieto o el parecido es muy alto, la vista se agrega a la galería).
 2. Si NO se parece pero el usuario está quieto -> probablemente giró y ve una pared
-   nueva de la misma sala: la añadimos a la galería (evita el falso "sala nueva" al girar).
+   nueva de la misma sala: la añadimos a la galería, con retraso (commit_lag_s), para
+   poder descartarla si resulta que sí cambió de sala.
 3. Si no se parece y hubo movimiento -> abrimos un CANDIDATO a cambio. Solo se acepta si
    la evidencia se sostiene `confirm_seconds` (histéresis temporal). Al aceptarlo:
      - si se sigue pareciendo lo suficiente a la sala actual (tau_stay) -> sin cambio
@@ -196,8 +197,12 @@ class OnlineRoomSegmenter:
             return self._out(t)
 
         if not recently_moving and not floor_changed and not self.reacquire:
-            # quieto + vista distinta = giró dentro de la misma sala
-            self.current.add(emb, self.max_gallery)
+            # quieto + vista distinta = probablemente giró dentro de la misma sala.
+            # La vista entra a la galería CON RETRASO (igual que caminando): si el detector
+            # de movimiento no vio unos pocos pasos y en realidad cambió de cuarto, la vista
+            # se descarta al confirmarse el cambio, en vez de fusionar las dos salas.
+            self.pending_adds.append((t, emb))
+            self._commit_pending(t)
             self.candidate.clear()
             self.cand_texts.clear()
             self.cand_door = False

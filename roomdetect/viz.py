@@ -41,9 +41,10 @@ def plot_timeline(path, t, true_rooms, pred_rows, events, mapping, moving=None,
             ax.axvline(e["t"], color="k", lw=0.8, ls="--")
     ax.set_yticks([0, 1], ["estimada", "real"])
     handles = [plt.Rectangle((0, 0), 1, 1, color=palette[n]) for n in names]
-    ax.legend(handles, names, ncol=min(len(names), 8), fontsize=7, loc="upper center",
-              bbox_to_anchor=(0.5, 1.35), frameon=False)
-    ax.set_title(title, fontsize=10, pad=28)
+    nrow_leg = int(np.ceil(len(names) / 10))
+    ax.legend(handles, names, ncol=min(len(names), 10), fontsize=7, loc="lower center",
+              bbox_to_anchor=(0.5, 1.02), frameon=False)
+    ax.set_title(title, fontsize=10, pad=12 + 13 * nrow_leg)
 
     ax = axes[1]
     if moving is not None:

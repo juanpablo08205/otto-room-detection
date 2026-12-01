@@ -1,0 +1,263 @@
+{
+  "walk": "recorrido1",
+  "sensor_offset_s": 3.845,
+  "mask_bolsillo_simulado": [
+    [
+      37.0,
+      49.0
+    ],
+    [
+      84.0,
+      96.0
+    ],
+    [
+      119.0,
+      131.0
+    ],
+    [
+      165.0,
+      177.0
+    ],
+    [
+      195.0,
+      207.0
+    ]
+  ],
+  "camara_disponible_%": 100.0,
+  "base_sin_memoria": {
+    "accuracy_when_answered": 0.5155925155925156,
+    "coverage": 1.0,
+    "n_pred_rooms": 43,
+    "n_true_rooms": 10,
+    "tp": 9,
+    "fp": 33,
+    "fn": 7,
+    "precision": 0.21428571428571427,
+    "recall": 0.5625,
+    "error_tiempo_cruce_mediana_s": -0.5,
+    "latency_median_s": -0.5,
+    "n_true_changes": 16,
+    "n_pred_changes": 42,
+    "mapping": {
+      "5": "recamara_uno",
+      "9": "pasillo_arriba",
+      "12": "recamara_dos",
+      "14": "recamara_tres",
+      "31": "bano_arriba",
+      "32": "escaleras",
+      "33": "bano_abajo",
+      "35": "pasillo_abajo",
+      "39": "cocina",
+      "43": "cuarto_abajo"
+    },
+    "room_names_ocr": {}
+  },
+  "segmentador": {
+    "accuracy_when_answered": 0.8338983050847457,
+    "coverage": 0.6133056133056133,
+    "n_pred_rooms": 20,
+    "n_true_rooms": 10,
+    "tp": 15,
+    "fp": 11,
+    "fn": 1,
+    "precision": 0.5769230769230769,
+    "recall": 0.9375,
+    "error_tiempo_cruce_mediana_s": -1.0,
+    "latency_median_s": 2.0,
+    "n_true_changes": 16,
+    "n_pred_changes": 26,
+    "mapping": {
+      "4": "recamara_uno",
+      "6": "pasillo_arriba",
+      "7": "recamara_dos",
+      "8": "recamara_tres",
+      "13": "bano_arriba",
+      "14": "escaleras",
+      "16": "pasillo_abajo",
+      "17": "cuarto_abajo",
+      "19": "bano_abajo",
+      "20": "cocina"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": "Sala 1",
+      "3": null,
+      "4": null,
+      "5": null,
+      "6": null,
+      "7": null,
+      "8": null,
+      "9": null,
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": "Sala 3",
+      "14": null,
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": "Sala 2"
+    }
+  },
+  "sin_filtro_movimiento": {
+    "accuracy_when_answered": 0.48120300751879697,
+    "coverage": 0.8295218295218295,
+    "n_pred_rooms": 9,
+    "n_true_rooms": 10,
+    "tp": 5,
+    "fp": 4,
+    "fn": 11,
+    "precision": 0.5555555555555556,
+    "recall": 0.3125,
+    "error_tiempo_cruce_mediana_s": -2.5,
+    "latency_median_s": 0.5,
+    "n_true_changes": 16,
+    "n_pred_changes": 9,
+    "mapping": {
+      "1": "recamara_dos",
+      "2": "bano_abajo",
+      "3": "recamara_uno",
+      "4": "pasillo_arriba",
+      "5": "bano_arriba",
+      "6": "pasillo_abajo",
+      "7": "cocina",
+      "8": "escaleras",
+      "9": "cuarto_abajo"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": "Sala 1",
+      "3": null,
+      "4": null,
+      "5": "Sala 3",
+      "6": null,
+      "7": "Sala 2",
+      "8": null,
+      "9": null
+    }
+  },
+  "con_magnetometro": {
+    "accuracy_when_answered": 0.8338983050847457,
+    "coverage": 0.6133056133056133,
+    "n_pred_rooms": 20,
+    "n_true_rooms": 10,
+    "tp": 15,
+    "fp": 11,
+    "fn": 1,
+    "precision": 0.5769230769230769,
+    "recall": 0.9375,
+    "error_tiempo_cruce_mediana_s": -1.0,
+    "latency_median_s": 2.0,
+    "n_true_changes": 16,
+    "n_pred_changes": 26,
+    "mapping": {
+      "4": "recamara_uno",
+      "6": "pasillo_arriba",
+      "7": "recamara_dos",
+      "8": "recamara_tres",
+      "13": "bano_arriba",
+      "14": "escaleras",
+      "16": "pasillo_abajo",
+      "17": "cuarto_abajo",
+      "19": "bano_abajo",
+      "20": "cocina"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": "Sala 1",
+      "3": null,
+      "4": null,
+      "5": null,
+      "6": null,
+      "7": null,
+      "8": null,
+      "9": null,
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": "Sala 3",
+      "14": null,
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "19": null,
+      "20": "Sala 2"
+    }
+  },
+  "bolsillo_simulado": {
+    "accuracy_when_answered": 0.8456140350877193,
+    "coverage": 0.5925155925155925,
+    "n_pred_rooms": 16,
+    "n_true_rooms": 10,
+    "tp": 9,
+    "fp": 10,
+    "fn": 7,
+    "precision": 0.47368421052631576,
+    "recall": 0.5625,
+    "error_tiempo_cruce_mediana_s": -1.5,
+    "latency_median_s": 1.0,
+    "n_true_changes": 16,
+    "n_pred_changes": 19,
+    "mapping": {
+      "4": "recamara_uno",
+      "6": "pasillo_arriba",
+      "7": "recamara_dos",
+      "8": "recamara_tres",
+      "9": "bano_arriba",
+      "11": "escaleras",
+      "12": "pasillo_abajo",
+      "13": "cuarto_abajo",
+      "14": "bano_abajo",
+      "15": "cocina"
+    },
+    "room_names_ocr": {
+      "1": null,
+      "2": "Sala 1",
+      "3": null,
+      "4": null,
+      "5": null,
+      "6": null,
+      "7": null,
+      "8": null,
+      "9": "Sala 3",
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": null,
+      "14": null,
+      "15": "Sala 2",
+      "16": null
+    }
+  },
+  "similarity_report": {
+    "misma_sala": {
+      "p5": 0.454,
+      "p25": 0.592,
+      "p50": 0.684,
+      "p75": 0.773,
+      "p95": 0.924
+    },
+    "distinta_sala": {
+      "p5": 0.411,
+      "p25": 0.529,
+      "p50": 0.617,
+      "p75": 0.691,
+      "p95": 0.786
+    }
+  },
+  "magnetico": {
+    "todos_los_cambios": {
+      "tp": 8,
+      "fp": 3,
+      "fn": 8,
+      "precision": 0.7272727272727273,
+      "recall": 0.5,
+      "error_tiempo_cruce_mediana_s": -0.9808640136718783,
+      "latency_median_s": -0.9808640136718783
+    },
+    "solo_tramos_sin_camara": "no hay cambios reales sin cámara en este recorrido"
+  }
+}

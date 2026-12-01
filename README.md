@@ -8,9 +8,10 @@ Restricciones (dadas por Otto): funcionar en cualquier museo, sin hardware, sin 
 participe; pensado para iOS. Por eso se descartaron beacons BLE, Wi‑Fi fingerprinting
 (iOS no ofrece API de escaneo Wi‑Fi — Apple TN3111) y la calibración previa por sala.
 
-> **Estado:** el pipeline corre de punta a punta sobre un recorrido **sintético**. Los
-> números sintéticos validan la *lógica*, no el desempeño real. Falta correrlo con
-> recorridos grabados con el iPhone (ver `docs/protocolo_grabacion.md`).
+> **Estado:** `config.yaml` está **ajustado con el recorrido 1** (casa, 2 pisos) y queda
+> congelado (tag `v-congelado`) antes de grabar los recorridos 2 y 3, que solo se evalúan.
+> Todos los recorridos son en la misma casa: los resultados **no** están validados en otros
+> edificios ni en un museo.
 
 ## Idea
 
@@ -79,15 +80,23 @@ Sigue `docs/protocolo_grabacion.md` y luego:
 ```bash
 python scripts/extract_frames.py data/recorrido1          # 2 fps
 python scripts/extract_features.py data/recorrido1        # Vision en Mac: embeddings + OCR
+python scripts/tune.py data/recorrido1 --write-config     # SOLO con el recorrido de ajuste
 python scripts/run_pipeline.py data/recorrido1 data/recorrido2 data/recorrido3
 python scripts/make_demo_video.py data/recorrido1         # video para el entregable D
 ```
 
-**Calibra los umbrales con tus datos.** `run_pipeline.py` imprime un *similarity report*:
-percentiles de similitud coseno entre frames de la misma sala y de salas distintas. Ajusta
-`tau_same`, `tau_revisit` y `tau_stay` en `config.yaml` para separar esas distribuciones.
-Los valores actuales se eligieron sobre el sintético y **no** valen para Vision.
-Para no engañarte: ajusta con un recorrido y reporta métricas en los otros.
+**Protocolo de ajuste y evaluación.** `tune.py` hace una búsqueda en rejilla sobre un
+solo recorrido con reglas fijadas antes de ver resultados (4 parámetros, objetivo
+`F1 de cambios + precisión cuando responde` con cobertura ≥ 0.60; la línea base recibe su
+propio umbral con el mismo objetivo). Después se congela todo y los demás recorridos solo
+se evalúan:
+
+```bash
+git add -A && git commit -m "Umbrales ajustados en recorrido1" && git tag v-congelado
+# grabar recorrido2 y recorrido3, extraer features y luego, SIN tocar config ni código:
+python scripts/run_pipeline.py data/recorrido1 data/recorrido2 data/recorrido3
+git diff v-congelado --stat -- config.yaml roomdetect/ scripts/   # debe salir vacío
+```
 
 ### Salidas (`results/`)
 
@@ -103,7 +112,7 @@ Para no engañarte: ajusta con un recorrido y reporta métricas en los otros.
 | `base_sin_memoria` | cambio cada vez que un frame se parece poco al anterior |
 | `segmentador` | la propuesta completa |
 | `sin_filtro_movimiento` | ablación: sin acelerómetro |
-| `sin_magnetometro` | ablación: sin evidencia magnética de puerta |
+| `con_magnetometro` / `sin_magnetometro` | la opción contraria a `magnetic.use_evidence` (el magnetómetro siempre se reporta) |
 | `bolsillo_simulado` | propuesta con la cámara apagada en tramos extra (`--mask` o automático) |
 
 ### Métricas
@@ -115,12 +124,59 @@ Para no engañarte: ajusta con un recorrido y reporta métricas en los otros.
 - **P/R de cambios**: un cambio detectado es acierto si cae a ±3 s de uno real.
 - **Latencia hasta anunciar**: desde el cruce real hasta que el sistema confirma el cambio.
 
+## Recorrido 1 — casa de 2 pisos (recorrido de AJUSTE)
+
+10 espacios (3 recámaras, 2 baños, 2 pasillos, escaleras, cuarto, cocina), 240 s, 16 cambios
+reales, letreros "SALA 1/2/3" en tres espacios. Apple Vision: 481 frames, 768 dimensiones.
+
+### Diagnósticos (antes de ajustar)
+
+| diagnóstico | resultado | decisión |
+|---|---|---|
+| Acelerómetro: desv. estándar de \|a\| en ±1 s de cada cruce vs. centro de tramos | caminando p5 = 0.23, p50 = 0.34; umbral del sintético (0.35) detectaba ~½ de los cruces | `std_threshold` 0.23 (índice de Youden: 95 % de cruces), `motion_window_s` 6 s |
+| Separación de embeddings (AUC misma vs distinta sala) | crudo 0.63 · suavizado 3 frames 0.67 · 5 frames 0.71 · centrado 0.60 | suavizado causal de 3 frames; centrado descartado |
+| Sala de los 3 vecinos más parecidos (fuera de ±5 s) | crudo 31 % · suavizado 3 frames 38 % | la apariencia global identifica mal los cuartos de una casa |
+
+### Antes y después del ajuste (mismo recorrido; los números de "después" son optimistas)
+
+| | precisión (responde) | cobertura | P cambios | R cambios | falsos | salas pred/reales |
+|---|---|---|---|---|---|---|
+| antes (umbrales del sintético) | 0.52 | 0.72 | 0.56 | 0.31 | 4 | 6/10 |
+| después — segmentador | 0.83 | 0.61 | 0.58 | 0.94 | 11 | 20/10 |
+| después — línea base (umbral propio 0.93) | 0.52 | 1.00 | 0.21 | 0.56 | 33 | 43/10 |
+| después — sin filtro de movimiento | 0.48 | 0.83 | 0.56 | 0.31 | 4 | 9/10 |
+| después — con magnetómetro | 0.83 | 0.61 | 0.58 | 0.94 | 11 | 20/10 |
+
+Umbrales elegidos: `tau_same` 0.85, `tau_stay` 0.80, `tau_revisit` 0.85, `confirm_seconds` 3.0.
+
+Lectura honesta:
+
+- Las fusiones desaparecieron: la planta alta ya se separa en sus cuartos. La causa era el
+  detector de movimiento (no veía 2–3 pasos → la regla "quieto = giró" metía la recámara
+  nueva en la galería del pasillo) más `tau_stay` por debajo de la similitud entre salas.
+- **Ahora el error es el contrario: sobre-segmenta** (20 ids para 10 espacios). La
+  recámara uno se parte en 5 fragmentos en los primeros 25 s (arranque en frío: la galería
+  aún tiene pocas vistas) y varias revisitas al pasillo no se reconocen.
+- El óptimo queda justo en el límite de cobertura (0.61). La 2ª combinación (`tau_same`
+  0.80, `confirm_seconds` 2.0) logra casi el mismo objetivo con cobertura 0.75: si los
+  recorridos 2–3 caen mucho, es una señal de sobreajuste.
+- 4 parámetros ajustados con 16 cambios: los números de este recorrido están inflados por
+  construcción. Los que cuentan son los de los recorridos 2 y 3.
+- **Magnetómetro:** con el detector de movimiento corregido, los picos coinciden con 8 de
+  16 puertas (P 0.73), no con 3 de 16 como en la primera corrida: el resultado anterior
+  estaba contaminado por el filtro de movimiento. Aun así, activar la evidencia magnética
+  no cambia ninguna métrica del segmentador, así que sigue desactivada y se reporta como
+  variante `con_magnetometro`.
+
 ## Resultados sobre el recorrido sintético (solo validación de lógica)
+
+Generados con `config_sintetico.yaml` (los parámetros previos a tener datos reales):
+`python scripts/run_pipeline.py data/sintetico --config config_sintetico.yaml --out results_sintetico`
 
 | variante | precisión (responde) | cobertura | P cambios | R cambios | falsos | salas pred/reales |
 |---|---|---|---|---|---|---|
 | base_sin_memoria | 0.44 | 0.88 | 0.14 | 0.44 | 25 | 30/5 |
-| segmentador | 0.86 | 0.60 | 0.45 | 0.56 | 6 | 7/5 |
+| segmentador | 0.85 | 0.60 | 0.45 | 0.56 | 6 | 7/5 |
 | sin_filtro_movimiento | 0.85 | 0.64 | 0.40 | 0.44 | 6 | 7/5 |
 | sin_magnetometro | 0.71 | 0.62 | 0.38 | 0.33 | 5 | 5/5 |
 | bolsillo_simulado | 0.90 | 0.58 | 0.44 | 0.44 | 5 | 7/5 |
@@ -160,6 +216,11 @@ Lectura honesta:
    patrón de marcha/giro).
 3. **Letreros en puertas**: el texto visto al caminar pesa menos y el visto durante un
    candidato vota por la sala en la que se termina.
+4. **(recorrido 1) "Quieto = giró" es peligrosa si el detector de movimiento falla**: unos
+   pocos pasos no detectados bastan para fusionar dos cuartos. Ahora las vistas tomadas
+   quieto también entran a la galería con retraso y se descartan si se confirma un cambio.
+5. **(recorrido 1) Los umbrales del sintético no transfieren**: con Vision la similitud
+   entre salas distintas (p50 0.54) ya superaba el `tau_stay` del sintético (0.50).
 
 ## Limitaciones y preguntas abiertas
 
@@ -176,10 +237,12 @@ Lectura honesta:
 ## Estructura
 
 ```
-config.yaml                 parámetros
+config.yaml                 parámetros vigentes (ajustados en recorrido1)
+config_sintetico.yaml       parámetros con los que se generó el resultado sintético
 roomdetect/
   io.py                     formato de los recorridos
   features.py               Apple Vision (pyobjc) / respaldo "hist"
+  preprocess.py             suavizado (y centrado, desactivado) causal de embeddings
   sensors.py                acelerómetro, barómetro, magnetómetro, sincronización
   segmenter.py              segmentador en línea sin mapa (la propuesta)
   baseline.py               línea base sin memoria
@@ -191,6 +254,7 @@ scripts/
   extract_frames.py         video → frames a 2 fps
   extract_features.py       frames → embeddings + OCR (+ detección de frames oscuros)
   run_pipeline.py           variantes + métricas + gráficas + summary.md
+  tune.py                   búsqueda en rejilla sobre el recorrido de ajuste
   make_demo_video.py        video de demostración
 docs/protocolo_grabacion.md cómo grabar los recorridos reales
 tests/                      pytest
@@ -198,7 +262,6 @@ tests/                      pytest
 
 ## Pendientes de verificar (⚠️)
 
-- Código de Vision vía pyobjc: escrito según la documentación, **no ejecutado** aún en
-  macOS → correr `--selftest`.
-- Nombres exactos de archivos/columnas de la app de sensores.
-- Que la app de sensores siga registrando mientras se graba con la Cámara.
+- ~~Código de Vision vía pyobjc~~ → funcionó en macOS (recorrido 1).
+- ~~Nombres de archivos/columnas de Sensor Logger~~ → coinciden (iOS, app 1.70).
+- Generalización a otros edificios y a un museo real: **no probada**.

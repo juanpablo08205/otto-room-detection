@@ -1,0 +1,8 @@
+t,from,to,kind,confirmed_at
+0.0,,1,inicio,
+140.5,1.0,2,nueva,143.5
+144.0,2.0,1,revisita,147.0
+147.5,1.0,3,nueva,150.5
+168.0,3.0,1,revisita,171.0
+171.5,1.0,4,nueva,174.5
+225.5,4.0,3,revisita,228.5

@@ -1,0 +1,49 @@
+# Configuración con la que se generaron los resultados del recorrido SINTÉTICO (antes de
+# tener datos reales). La configuración vigente, ajustada en recorrido1, es config.yaml.
+# Parámetros del pipeline. Los umbrales de similitud dependen del backend de
+# embeddings: recalíbralos con el "similarity report" que imprime run_pipeline.py.
+
+fps: 2                      # fotogramas por segundo que se extraen del video
+
+features:
+  smooth_frames: 1          # promedio causal de los últimos 3 frames (diagnóstico r1: AUC 0.63 -> 0.67)
+  center: false             # centrar embeddings: probado en r1, empeora (AUC 0.63 -> 0.60)
+
+segmenter:
+  gallery_topk: 3           # similitud a una sala = promedio de los k vecinos más parecidos de su galería
+  tau_same: 0.80            # >= esto: el frame pertenece a la sala actual
+  tau_revisit: 0.78         # >= esto: el candidato es una sala ya visitada
+  tau_add_moving: 0.90      # caminando, vistas por debajo de esto entran a la galería con retraso (anti-deriva)
+  tau_stay: 0.50            # al decidir un candidato: >= esto con la sala actual = no hubo cambio
+  stay_margin: 0.05         # ...siempre que la sala actual sea (casi) la más parecida
+  commit_lag_s: 4.0         # retraso para agregar vistas tomadas caminando
+  confirm_seconds: 3.0      # evidencia sostenida necesaria para aceptar un cambio
+  motion_window_s: 4.0      # solo se aceptan cambios si hubo movimiento en esta ventana (era 4: perdía 2–3 pasos)
+  uncertain_after_moving_s: 5.0   # sin cámara: tras moverse este tiempo, la sala pasa a "incierta"
+  floor_change_m: 2.5       # cambio de altitud (barómetro) que fuerza a revisar la sala (2.5 quedaba al límite de un piso de casa)
+  max_gallery: 300          # vistas máximas guardadas por sala
+  min_name_votes: 2.0       # votos OCR (ponderados) para asignar nombre a una sala
+
+motion:
+  window_s: 1.5             # ventana para la desviación estándar de |aceleración|
+  std_threshold: 0.35       # m/s^2; calibrado en r1 (índice de Youden: 95 % de cruces detectados; antes 0.35 del sintético)
+
+magnetic:
+  use_evidence: true       # r1: picos en 3 de 16 puertas -> hipótesis no se cumplió; se reporta como variante "con_magnetometro"
+  detrend_window_s: 8.0     # mediana móvil que se resta a |B| (quita el campo "de fondo")
+  peak_k_mad: 4.0           # pico si la desviación supera k * MAD
+  min_gap_s: 4.0            # separación mínima entre cruces de puerta candidatos
+  evidence_window_s: 2.0    # un pico a ±2 s de un frame cuenta como "evidencia de puerta"
+
+
+evaluation:
+  tolerance_s: 3.0          # un cambio detectado cuenta como acierto si cae a ±3 s del real
+
+ocr:
+  # Patrón para letreros de sala cuando no hay lista de nombres (vocabulario).
+  room_regex: '\b(sala|salle|saal|room|gallery|galer[ií]a|galerie)\s*([0-9]{1,4}[a-z]?)\b'
+  vocabulary: []            # opcional: nombres oficiales (p. ej. sacados de un plano público)
+  vocab_cutoff: 0.8
+
+baseline:
+  tau: 0.80
